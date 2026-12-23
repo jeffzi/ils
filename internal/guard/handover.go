@@ -202,7 +202,7 @@ func handedBy(words []Word, args []*syntax.Word, dir string, ex expander) (strin
 	for i := 1; i < len(words); i++ {
 		w := words[i]
 		if isToolWord(w, dir) {
-			if toolOf(w) == ILS && changesNothing(words[i+1:]) {
+			if isReadOnlyILS(words[i:]) {
 				continue
 			}
 
@@ -223,6 +223,12 @@ func handedBy(words []Word, args []*syntax.Word, dir string, ex expander) (strin
 	}
 
 	return "", false
+}
+
+// isReadOnlyILS reports whether words start with an ils word followed by an ils command that changes
+// nothing.
+func isReadOnlyILS(words []Word) bool {
+	return toolOf(words[0]) == ILS && changesNothing(words[1:])
 }
 
 // isToolWord reports whether w names git, gh, ils, a shell, `eval`, or `source`: the bare name, or
@@ -395,7 +401,7 @@ func scriptTool(text, home string) (string, bool) {
 		command := inv.Words[0]
 		switch {
 		case !command.Literal, isDataConsumer(inv.Words):
-		case inv.Tool == ILS && changesNothing(inv.Words[1:]):
+		case isReadOnlyILS(inv.Words):
 		case inv.Tool != NoTool, isShell(command), stringRunners()[command.Text]:
 			name = command.Text
 		default:
