@@ -239,6 +239,17 @@ once, by hand:
    nothing stops a teammate from pushing to the default branch or merging red. The gates of `ils`
    hold only for your own agent.
 
+3. Make a squash merge from GitHub's web page use the pull request's title and body, as
+   `ils merge` does. In Settings, then General, then Pull Requests, under "Allow squash merging",
+   choose "Pull request title and description". GitHub's default fills the squash commit's message
+   with the list of the branch's commits, so a merge from the web page drops the body your agent
+   wrote. Every plan has this setting. The command below sets it too:
+
+   ```bash
+   gh api -X PATCH repos/<owner>/<repo> \
+     -f squash_merge_commit_title=PR_TITLE -f squash_merge_commit_message=PR_BODY
+   ```
+
 ### A slow pre-push hook
 
 GitHub closes a Secure Shell (SSH) connection that has been idle for 6 minutes, and `git` keeps
